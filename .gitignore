@@ -63,3 +63,6 @@ GTAGS
 
 # Mac DS.store files
 .DS_Store
+
+# WASM semicolon-lapack work dir (ci/wasm/do_lapack.sh)
+wasm-lapack-work/

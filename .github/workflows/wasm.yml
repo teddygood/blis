@@ -22,9 +22,9 @@ concurrency:
 
 jobs:
   testsuite:
-    name: wasm32 testsuite (emsdk ${{ matrix.emsdk }})
+    name: wasm32 testsuite + semicolon-lapack (emsdk ${{ matrix.emsdk }})
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -61,11 +61,23 @@ jobs:
         # otherwise default to emsdk's bundled node ($EMSDK_NODE).
         run: NODE="$(command -v node)" ci/wasm/do_wasm.sh
 
+      - name: Install Meson, Ninja and CMake
+        run: |
+          python3 -m venv ../build-tools
+          ../build-tools/bin/pip install meson ninja cmake
+
+      - name: Build and test semicolon-lapack against candidate BLIS
+        env:
+          EMSDK: ${{ github.workspace }}/../emsdk
+        run: |
+          export PATH="$PWD/../build-tools/bin:$PATH"
+          NODE="$(command -v node)" ci/wasm/do_lapack.sh
+
       - name: Upload logs and test output
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wasm-testsuite-emsdk-${{ matrix.emsdk }}
+          name: wasm-testsuite-lapack-emsdk-${{ matrix.emsdk }}
           path: wasm-artifacts/
           if-no-files-found: warn
           retention-days: 14
